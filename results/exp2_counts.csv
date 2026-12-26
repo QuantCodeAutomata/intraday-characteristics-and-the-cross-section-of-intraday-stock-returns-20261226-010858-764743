@@ -1,0 +1,19 @@
+statistic,replication,paper,verdict_replication
+raw beyond Bonferroni,49.0000,127.0000,not reproduced
+raw_controls beyond Bonferroni,35.0000,136.0000,not reproduced
+raw_controls |t| > 10,4.0000,88.0000,not reproduced
+raw mean adjusted R2 (%),1.6780,0.4600,not reproduced
+raw_controls mean adjusted R2 (%),11.3345,3.1200,not reproduced
+significant sign flips with controls,4.0000,19.0000,not reproduced
+net_controls beyond Bonferroni,32.0000,137.0000,not reproduced
+beyond Bonferroni raw and net,30.0000,125.0000,not reproduced
+median compression ratio,0.8834,0.7100,partially reproduced
+"compression ratio, first quartile",0.8210,0.4800,not reproduced
+"compression ratio, third quartile",0.9515,0.8100,partially reproduced
+correlation of raw coefficients with the paper's,0.8032,,
+correlation of raw_controls coefficients with the paper's,0.4951,,
+correlation of net coefficients with the paper's,0.7385,,
+correlation of net_controls coefficients with the paper's,0.4595,,
+"the same for raw_controls, unidentified coefficients included",0.0338,,
+"the same for net_controls, unidentified coefficients included",0.0029,,
+signals not identified with controls,4.0000,,

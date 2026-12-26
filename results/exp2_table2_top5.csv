@@ -1,0 +1,51 @@
+category,signal,raw_coef,raw_t,raw_r2,raw_controls_coef,raw_controls_t,raw_controls_r2,paper_raw,paper_raw_controls,verdict_raw_coef,verdict_raw_controls_coef
+Past Returns,lagRet1,-21.9833,-18.9888,2.9019,-27.8349,-22.1596,10.6691,-60.5400,-71.3600,not reproduced,not reproduced
+Past Returns,lagCumRet2,-19.7402,-16.9345,3.0597,-13.3627,-9.5710,12.2048,-52.0300,-25.9600,not reproduced,partially reproduced
+Past Returns,lagRet2,-7.4061,-6.3608,2.7469,-10.1497,-9.2610,12.1646,-10.7100,-15.5900,partially reproduced,partially reproduced
+Past Returns,lagCumRet3,-15.5142,-14.1519,3.1161,-9.4778,-7.7315,12.2443,-43.5900,-19.1800,not reproduced,not reproduced
+Past Returns,lagCumRet4,-12.3141,-10.6934,3.1503,-6.3945,-5.4291,12.2355,-38.2700,-16.3900,not reproduced,not reproduced
+Order Flow,OrdImb_BVC,-14.9657,-18.4204,0.5730,-8.3122,-9.2086,10.6589,-15.1800,14.9300,reproduced,not reproduced
+Order Flow,OrdImbDiff_Sh_Total,-1.8997,-2.8441,0.2592,7.2514,7.5048,10.8637,-1.9000,10.3500,reproduced,partially reproduced
+Order Flow,OrdImb_Num_NASD,-9.9092,-12.4668,0.3966,-5.3221,-6.0390,10.6680,-15.2200,-2.5600,partially reproduced,not reproduced
+Order Flow,OrdImb_Sh_NASD,-8.5864,-11.4182,0.3483,-5.1775,-5.9326,10.6420,-12.0000,-1.2200,partially reproduced,not reproduced
+Order Flow,OrdImbDiff_Num_Total,-3.6718,-5.0213,0.4728,4.2135,5.1159,10.8764,-4.7300,11.6600,partially reproduced,not reproduced
+Off-Exchange and Odd Lots,OrdImb_Sh_OFF,1.4441,2.1329,-0.0895,7.3301,8.5015,10.9772,4.6900,7.9500,not reproduced,reproduced
+Off-Exchange and Odd Lots,OrdImb_Num_OFF,1.2388,1.5280,0.1996,6.9236,8.1533,11.1551,1.7400,8.6800,partially reproduced,partially reproduced
+Off-Exchange and Odd Lots,OrdImb_Sh_RetailQMid,4.0300,5.7731,-0.1331,6.1887,8.2708,10.9958,5.4900,6.3800,partially reproduced,reproduced
+Off-Exchange and Odd Lots,OrdImb_Num_RetailQMid,3.2197,3.9762,0.2284,4.9611,6.0452,11.2178,1.9500,2.2600,not reproduced,not reproduced
+Off-Exchange and Odd Lots,OrdImb_Sh_RetailSubpenny,2.4829,3.7917,-0.1596,3.0893,4.5434,10.9831,1.6500,3.3500,not reproduced,reproduced
+Spreads,RelSpreadImb_all,8.4999,12.7565,0.0623,7.8597,11.4424,10.6711,0.4000,-1.4500,not reproduced,not reproduced
+Spreads,RelSpreadImb_100k,7.5389,11.1957,0.0451,7.0124,10.2444,10.6574,-0.3400,3.1900,not reproduced,not reproduced
+Spreads,RelSpreadImb_50k,6.4057,9.4225,0.0302,5.9964,8.7979,10.6495,-0.8300,1.7100,not reproduced,not reproduced
+Spreads,RealizedSpreadLag,-2.7009,-3.1350,1.0676,-5.9230,-1.8567,12.0591,-1.9700,-6.1600,partially reproduced,reproduced
+Spreads,Spread_Buy,-1.7570,-1.4297,2.9823,-5.7328,-4.2760,10.5916,3.6600,1.9500,not reproduced,not reproduced
+Liquidity,Lambda,-3.6345,-3.6182,2.0936,-5.2676,-3.2959,10.9947,-1.1200,-2.1900,not reproduced,not reproduced
+Liquidity,Impact_HL,-3.7626,-4.6549,0.8129,-4.2083,-3.9045,11.2717,0.0400,-0.2100,not reproduced,not reproduced
+Liquidity,Impact_CHL,-3.3575,-4.1023,0.8433,-4.0535,-3.9063,11.2067,-1.1000,-1.9000,not reproduced,not reproduced
+Liquidity,VPIN,2.0628,2.9951,0.1921,2.2398,2.9348,10.6691,4.0400,4.3100,partially reproduced,partially reproduced
+Liquidity,Impact_FHT,-2.0786,-2.6739,0.9624,-2.2315,-1.2787,12.5941,-0.1700,6.8500,not reproduced,not reproduced
+Quoted Depth,DepthImb_Sh_5p,6.6643,10.3364,0.0397,-32.0538,-6.0798,15.2523,6.3600,0.0900,reproduced,not reproduced
+Quoted Depth,DepthImb_Sh_Total,10.2403,15.4118,0.1278,10.0129,15.6799,10.6691,25.2800,23.9400,not reproduced,not reproduced
+Quoted Depth,DepthImb_Num_5p,-4.2647,-6.1718,0.0268,-7.0384,-9.2621,10.7173,2.5100,5.5400,not reproduced,not reproduced
+Quoted Depth,DepthImb_Num_10p,-2.9433,-4.2900,0.0666,-6.4191,-8.3026,10.7329,7.7500,9.8100,not reproduced,not reproduced
+Quoted Depth,DepthImb_Num_20p,-2.6313,-3.7839,0.0745,-6.2382,-7.9219,10.7286,12.0200,13.1500,not reproduced,not reproduced
+Intraday Risk,Sec_VaR5,-2.2754,-1.8696,3.2168,-4.8549,-2.3534,10.5723,2.4900,-27.2700,not reproduced,not reproduced
+Intraday Risk,Sec_BowleySkew,-8.4374,-12.0110,0.3082,4.0428,5.0320,10.7385,-25.7600,11.4700,not reproduced,not reproduced
+Intraday Risk,Sec_IQR,-3.7742,-3.1654,3.1737,-3.9992,-2.3462,10.6204,-0.5300,-0.4800,not reproduced,not reproduced
+Intraday Risk,Sec_VaR1,-1.8793,-1.5028,3.5433,-3.9421,-2.0690,10.5085,2.4400,-19.2200,not reproduced,not reproduced
+Intraday Risk,Sec_AbsRet,-3.3777,-2.7361,3.4392,-3.8385,-1.5665,10.5337,-0.3300,-1.5200,not reproduced,not reproduced
+Realized and Systematic,Realized_SemiVarUp,-5.1729,-3.5003,6.2131,-4.8624,-3.9602,11.5077,-4.2800,-8.5700,partially reproduced,partially reproduced
+Realized and Systematic,Realized_SemiBeta_Positive,-4.6543,-3.0336,6.9540,-4.4018,-3.2305,12.4065,-5.6500,-6.6000,partially reproduced,partially reproduced
+Realized and Systematic,Realized_Q95,-4.6847,-3.1495,6.2837,-3.3803,-2.7465,11.4900,-3.9400,-7.7800,partially reproduced,not reproduced
+Realized and Systematic,IdioVol,-4.0220,-2.8755,5.2771,-3.1575,-2.7851,10.9528,-2.0900,-6.9000,not reproduced,not reproduced
+Realized and Systematic,Realized_Var,-3.8967,-2.5742,6.6584,-3.0691,-2.2464,11.5287,-2.2200,-7.2100,not reproduced,not reproduced
+Trading Activity,AlgoTrade_Num,-0.5845,-0.7663,1.1187,-2.2757,-2.0534,11.6973,-0.0800,0.7400,not reproduced,not reproduced
+Trading Activity,SD_Num,2.3153,2.6615,1.2907,1.9048,1.7610,11.5181,3.1200,1.5800,partially reproduced,partially reproduced
+Trading Activity,AR1Ret,0.9657,1.3343,0.6956,-1.4563,-1.2050,11.7502,2.0500,0.1900,not reproduced,not reproduced
+Trading Activity,Abs_NumDiff,2.6092,3.0823,1.1531,1.0709,1.1683,11.4731,3.2700,1.4200,partially reproduced,partially reproduced
+Trading Activity,VR_5_1,0.9370,1.2505,0.6863,-0.8996,-0.8014,11.6888,2.3100,0.4800,not reproduced,not reproduced
+Seasonality and Calendar,yday_LastHalfHourRet,-1.5723,-1.5906,1.9251,-3.0797,-3.4426,11.7993,-0.6200,-1.2500,not reproduced,not reproduced
+Seasonality and Calendar,yday_IntradayRet,-3.1230,-2.9428,2.9260,-2.9272,-3.0789,12.2014,-3.9500,-4.5600,partially reproduced,partially reproduced
+Seasonality and Calendar,yday_RestofDayRet,-2.4415,-2.3768,2.8703,-2.0649,-2.2474,12.1790,-3.6000,-3.9800,partially reproduced,partially reproduced
+Seasonality and Calendar,yday_EffectiveSpread_SW,-3.4225,-3.1024,2.1391,-2.0634,-1.5405,10.6848,-0.5400,-1.1200,not reproduced,not reproduced
+Seasonality and Calendar,yday_Trade_Sh_Total,-0.4483,-0.4991,1.3075,-2.0616,-2.0567,11.5837,-3.5000,-4.9800,not reproduced,not reproduced

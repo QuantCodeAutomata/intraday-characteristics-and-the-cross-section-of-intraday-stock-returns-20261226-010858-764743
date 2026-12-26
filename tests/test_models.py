@@ -82,6 +82,14 @@ def test_all_principal_components_give_ols(sample: tuple) -> None:
     np.testing.assert_allclose(slopes, ols, atol=1e-6)
 
 
+def test_forest_leaf_size_bounds_the_forecasts(sample: tuple) -> None:
+    """Larger leaves give smoother forecasts, and a leaf of all rows gives a constant."""
+    x, y = sample[0], sample[1]
+    spread = [np.std(models.forest_forecast(x, y, x, 15, 5, leaf)) for leaf in (1, 50, y.size)]
+    assert spread[0] > spread[1] > spread[2]
+    assert spread[2] < 1e-12  # no split is possible
+
+
 def test_models_forecast_out_of_sample(sample: tuple) -> None:
     """Only the nonlinear models can use the interaction."""
     x, y, x_new, truth = sample

@@ -1,0 +1,13 @@
+half_hour_ending,r2,ls,ls_t,sharpe,sharpe_daily,paper_r2,paper_ls,paper_sharpe,verdict_r2,verdict_ls,verdict_sharpe
+10:30,0.0141,1.1174,2.0669,0.4284,0.7550,0.9500,2.6300,2.8600,not reproduced,not reproduced,not reproduced
+11:00,-0.0956,1.1219,1.9159,0.4429,0.8469,1.0800,2.0300,2.8500,not reproduced,partially reproduced,not reproduced
+11:30,0.0379,0.3144,0.6830,0.1547,0.0494,1.1100,1.5000,2.9200,not reproduced,not reproduced,not reproduced
+12:00,-0.0499,0.2030,0.6213,0.1382,0.0704,1.3600,1.7200,3.5800,not reproduced,not reproduced,not reproduced
+12:30,-0.0757,0.4096,1.1489,0.2569,0.3482,1.4200,1.3200,2.7500,not reproduced,not reproduced,not reproduced
+13:00,0.0195,0.4902,1.4836,0.3467,0.5794,1.4600,1.4800,3.0600,not reproduced,not reproduced,not reproduced
+13:30,-0.1053,-0.0254,-0.1011,-0.0220,-0.3086,1.5300,1.3900,3.0800,not reproduced,not reproduced,not reproduced
+14:00,0.0208,-0.1042,-0.3862,-0.0875,-0.5041,1.4800,1.5200,3.3600,not reproduced,not reproduced,not reproduced
+14:30,-0.0508,0.0886,0.2949,0.0697,-0.1221,1.3100,1.4700,3.3700,not reproduced,not reproduced,not reproduced
+15:00,-0.1126,0.1955,0.7833,0.1674,0.2043,1.4900,1.8100,4.0600,not reproduced,not reproduced,not reproduced
+15:30,-0.0225,-0.1857,-0.6747,-0.1487,-0.7141,1.1600,1.7400,4.3600,not reproduced,not reproduced,not reproduced
+16:00,-0.3668,0.2591,0.7859,0.1621,0.1362,1.0400,2.5600,4.4000,not reproduced,not reproduced,not reproduced

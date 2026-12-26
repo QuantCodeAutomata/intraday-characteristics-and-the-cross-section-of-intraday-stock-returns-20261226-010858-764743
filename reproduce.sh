@@ -9,4 +9,5 @@ for experiment in exp1 exp2 exp3 exp4 exp5 exp6; do
     python -m "exp.${experiment}" "$@" || exit 1
 done
 python -m exp.training_rows || exit 1
+python -m exp.forest_leaf || exit 1
 python -m exp.universe_size || exit 1

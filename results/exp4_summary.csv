@@ -1,0 +1,21 @@
+statistic,replication,paper,verdict_replication
+cumulative share of the top 1 (%),6.8448,,
+cumulative share of the top 5 (%),16.6793,,
+cumulative share of the top 10 (%),23.6687,35.0000,partially reproduced
+cumulative share of the top 25 (%),37.4354,,
+cumulative share of the top 50 (%),55.4614,70.0000,partially reproduced
+"category share, Past Returns (%)",15.1421,24.3000,partially reproduced
+"category share, Quoted Depth (%)",11.1347,21.0000,partially reproduced
+"category share, Order Flow (%)",6.4545,14.1000,not reproduced
+"category share, Seasonality and Calendar (%)",22.6443,11.3000,not reproduced
+"category share, Liquidity (%)",8.1306,6.3000,partially reproduced
+"category share, Intraday Risk (%)",5.4242,5.8000,reproduced
+"category share, Off-Exchange and Odd Lots (%)",3.7613,5.5000,partially reproduced
+"category share, Realized and Systematic (%)",14.5481,4.3000,not reproduced
+"category share, Spreads (%)",7.0870,4.2000,not reproduced
+"category share, Trading Activity (%)",5.6729,3.7000,not reproduced
+rank of lagRet1,2.0000,1.0000,not reproduced
+rank of BarOfDay,1.0000,2.0000,not reproduced
+signals in the top 15 of all three sessions,11.0000,15.0000,not reproduced
+largest yearly share of Quoted Depth (%),20.2207,38.0000,partially reproduced
+year of the largest share of Quoted Depth,2006.0000,2007.0000,not reproduced

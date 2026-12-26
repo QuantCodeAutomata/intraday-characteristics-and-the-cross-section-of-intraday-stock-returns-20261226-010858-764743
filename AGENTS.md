@@ -14,7 +14,8 @@ net of effective spreads, TreeSHAP importance, conditional sorts, and latency an
   `characteristics.py` build the panel, `portfolio.py`, `regressions.py`, `inference.py` and
   `evaluation.py` hold the statistics, `models.py` and `forecasting.py` the models and the rolling
   scheme, `paper_values.py` the paper's numbers and the verdict rule.
-- `exp/`: `exp1.py` to `exp6.py` are the experiments, `training_rows.py` and `universe_size.py` the
+- `exp/`: `exp1.py` to `exp6.py` are the experiments, `training_rows.py`, `forest_leaf.py` and
+  `universe_size.py` the
   scale checks, `common.py` the shared options, panels, forecasts and output helpers.
 - `tests/`: all pytest files. `results/`: aggregate tables, static figures and `RESULTS.md`.
 
@@ -25,7 +26,7 @@ pip install -r requirements.txt
 python -m pytest                          # full suite
 python -m pytest -m "not market_data"     # no network and no API key
 python -m data.data_loader                # download the tick panel
-python -m exp.exp1                        # likewise exp2 to exp6, training_rows, universe_size
+python -m exp.exp1                        # likewise exp2 to exp6 and the scale checks
 python -m exp.exp1 --full                 # the paper's configuration, for exp1 to exp6
 ./reproduce.sh                            # tests, download and all experiments
 ./reproduce.sh --full                     # the same in the paper's configuration

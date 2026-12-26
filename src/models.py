@@ -141,12 +141,13 @@ def fit_pcr(moments: Moments, components: tuple[int, ...]) -> dict[int, tuple[fl
 # ------------------------------------------------------------------ trees
 
 @nb.njit(cache=True)
-def _grow_tree(bins: np.ndarray, y: np.ndarray, count: int, depth: int, candidates: int, seed: int
-               ) -> np.ndarray:
+def _grow_tree(bins: np.ndarray, y: np.ndarray, count: int, depth: int, candidates: int, seed: int,
+               min_leaf: int) -> np.ndarray:
     """One regression tree on a bootstrap sample, as rows (feature, cut, left, right, value).
 
     Every split takes the largest reduction of the squared error over ``candidates`` randomly
-    drawn features.  Leaves have feature -1; rows with a bin up to ``cut`` go left.
+    drawn features and leaves at least ``min_leaf`` rows on both sides.  Leaves
+    have feature -1; rows with a bin up to ``cut`` go left.
     """
     np.random.seed(seed)
     n, p = bins.shape
@@ -165,7 +166,7 @@ def _grow_tree(bins: np.ndarray, y: np.ndarray, count: int, depth: int, candidat
         for i in range(lo, hi):
             node_sum += y[rows[i]]
         nodes[node, 0], nodes[node, 4] = -1, node_sum / size
-        if level == depth or size < 2:
+        if level == depth or size < 2 * min_leaf:
             continue
         for k in range(candidates):
             swap = np.random.randint(k, p)
@@ -183,7 +184,7 @@ def _grow_tree(bins: np.ndarray, y: np.ndarray, count: int, depth: int, candidat
                 left_sum = 0.0
                 for i in range(size - 1):
                     left_sum += held[i]
-                    if key[i] == key[i + 1]:
+                    if key[i] == key[i + 1] or i + 1 < min_leaf or size - i - 1 < min_leaf:
                         continue
                     gain = left_sum**2 / (i + 1) + (node_sum - left_sum) ** 2 / (size - i - 1)
                     if gain > best:
@@ -203,8 +204,10 @@ def _grow_tree(bins: np.ndarray, y: np.ndarray, count: int, depth: int, candidat
                         continue
                     left_sum += total[k, b]
                     left += number[k, b]
-                    if left == size:
+                    if size - left < min_leaf:
                         break
+                    if left < min_leaf:
+                        continue
                     gain = left_sum**2 / left + (node_sum - left_sum) ** 2 / (size - left)
                     if gain > best:
                         best, feature, cut = gain, features[k], b
@@ -250,8 +253,8 @@ def _binned(x: np.ndarray, edges: list[np.ndarray]) -> np.ndarray:
                             for j, e in enumerate(edges)])
 
 
-def forest_forecast(x: np.ndarray, y: np.ndarray, x_new: np.ndarray, depth: int, trees: int
-                    ) -> np.ndarray:
+def forest_forecast(x: np.ndarray, y: np.ndarray, x_new: np.ndarray, depth: int, trees: int,
+                    min_leaf: int = cfg.RF_MIN_LEAF) -> np.ndarray:
     """Random forest forecast: bootstrap rows and sqrt(p) candidate features at every split."""
     # Custom implementation: LightGBM scans all p features at each node before drawing sqrt(p).
     edges = bin_edges(x)
@@ -260,7 +263,8 @@ def forest_forecast(x: np.ndarray, y: np.ndarray, x_new: np.ndarray, depth: int,
     unit, out = float(np.std(y)), np.zeros(x_new.shape[0])
     scaled = (y / unit).astype(np.float64)
     for tree in range(trees):
-        nodes = _grow_tree(bins, scaled, cfg.TREE_MAX_BIN, depth, candidates, cfg.SEED + tree)
+        nodes = _grow_tree(bins, scaled, cfg.TREE_MAX_BIN, depth, candidates, cfg.SEED + tree,
+                           min_leaf)
         _add_tree(nodes, bins_new, out)
     return out / trees * unit
 

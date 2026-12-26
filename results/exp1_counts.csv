@@ -1,0 +1,9 @@
+statistic,replication,paper,verdict_replication
+significant at 5%,84.0000,154.0000,partially reproduced
+beyond Bonferroni,38.0000,138.0000,not reproduced
+|t| > 10,10.0000,52.0000,not reproduced
+alphas beyond Bonferroni,39.0000,141.0000,not reproduced
+largest |alpha - mean| (pp),1.2127,0.8000,not reproduced
+correlation of returns across signals,0.8132,,
+"share of same signs, paper signals beyond Bonferroni",0.6934,,
+signals tested,174.0000,174.0000,reproduced

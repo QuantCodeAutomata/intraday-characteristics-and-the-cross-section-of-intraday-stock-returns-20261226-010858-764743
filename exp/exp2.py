@@ -48,9 +48,15 @@ def coefficient_table(parts: list[dict], bar: np.ndarray) -> pd.DataFrame:
         slope, fit = (np.concatenate([p[name][i] for p in parts]) for i in range(2))
         for row, summary in zip(rows, regressions.summarize_slopes(slope, fit, bar)):
             row.update({f"{name}_coef": summary["coef_pct"], f"{name}_t": summary["t"],
-                        f"{name}_r2": summary["adj_r2_pct"],
+                        f"{name}_r2": summary["adj_r2_pct"], f"{name}_intervals": summary["intervals"],
                         f"paper_{name}": paper[row["signal"]][name]})
     for row in rows:
+        # a signal that nearly duplicates a control has a slope in a few intervals only
+        row["identified_share"] = row["raw_controls_intervals"] / max(row["raw_intervals"], 1)
+        for name in ("raw_controls", "net_controls"):
+            row[f"{name}_coef_all"] = row[f"{name}_coef"]
+            if row["identified_share"] < cfg.MIN_IDENTIFIED_SHARE:
+                row.update({f"{name}_{part}": np.nan for part in ("coef", "t", "r2")})
         for suffix in ("", "_controls"):
             row[f"compression{suffix}"] = regressions.compression_ratio(
                 row[f"net{suffix}_coef"], row[f"raw{suffix}_coef"], row[f"raw{suffix}_t"])
@@ -74,6 +80,12 @@ def count_table(table: pd.DataFrame) -> pd.DataFrame:
         pair = table[[f"{name}_coef", f"paper_{name}"]].dropna()
         rows.append({"statistic": f"correlation of {name} coefficients with the paper's",
                      "replication": float(np.corrcoef(pair.to_numpy().T)[0, 1]), "paper": np.nan})
+    for name in ("raw_controls", "net_controls"):
+        pair = table[[f"{name}_coef_all", f"paper_{name}"]].dropna()
+        rows.append({"statistic": f"the same for {name}, unidentified coefficients included",
+                     "replication": float(np.corrcoef(pair.to_numpy().T)[0, 1]), "paper": np.nan})
+    rows.append({"statistic": "signals not identified with controls",
+                 "replication": float(table["raw_controls_coef"].isna().sum()), "paper": np.nan})
     return pd.DataFrame(rows)
 
 

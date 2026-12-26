@@ -64,6 +64,7 @@ BONFERRONI_T = 3.63  # 5% threshold for 174 tests
 SIGNIFICANT_T = 1.96  # 5% threshold of a single test
 MIN_CROSS_SECTION = 20  # stocks required in a regression; not specified in the paper
 MIN_UNEXPLAINED_SHARE = 0.01  # variance a signal must keep after the controls; not specified in the paper
+MIN_IDENTIFIED_SHARE = 0.5  # share of intervals in which a controlled slope must be identified; not specified in the paper
 QUINTILES = 5  # portfolios of the unconditional sorts
 TERCILES = 3  # groups of the conditional sorts
 CONTROLS = ("lagRet1", "Size", "Sec_RV", "EffectiveSpread", "PriceImpactLag", "DepthImb_Sh_Total",

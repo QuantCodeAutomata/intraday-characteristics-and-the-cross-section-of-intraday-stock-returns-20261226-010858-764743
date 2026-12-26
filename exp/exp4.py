@@ -97,7 +97,7 @@ def half_hour_table(scale: common.Scale) -> pd.DataFrame:
     return common.add_verdicts(pd.DataFrame(rows), {c: f"paper_{c}" for c in PAPER_HALF_HOURS})
 
 
-def summary_table(table: pd.DataFrame, sums: np.ndarray) -> pd.DataFrame:
+def summary_table(table: pd.DataFrame, yearly: pd.DataFrame) -> pd.DataFrame:
     """Concentration, category shares and session overlap next to the paper's values."""
     rows = [{"statistic": f"cumulative share of the top {n} (%)",
              "replication": table["share"].head(n).sum(), "paper": PAPER_TOP.get(n, np.nan)}
@@ -111,8 +111,18 @@ def summary_table(table: pd.DataFrame, sums: np.ndarray) -> pd.DataFrame:
     top = [set(table.loc[table[f"rank_{s}"] <= cfg.SESSION_SHOWN, "signal"]) for s in SESSIONS]
     rows.append({"statistic": "signals in the top 15 of all three sessions",
                  "replication": float(len(set.intersection(*top))), "paper": 15.0})
-    assert np.isclose(shares.sum(), 100) and (sums >= 0).all()
-    return common.add_verdicts(pd.DataFrame(rows), {"replication": "paper"})
+    depth = yearly.loc["Quoted Depth"]
+    rows += [{"statistic": "largest yearly share of Quoted Depth (%)", "replication": depth.max(),
+              "paper": 38.0},
+             {"statistic": "year of the largest share of Quoted Depth",
+              "replication": float(depth.idxmax()), "paper": 2007.0}]
+    assert np.isclose(shares.sum(), 100)
+    out = common.add_verdicts(pd.DataFrame(rows), {"replication": "paper"})
+    for k in out.index[out["statistic"].str.contains("rank of|year of|signals in")]:
+        # ranks, years and counts are exact statements, not magnitudes
+        same = out.loc[k, "replication"] == out.loc[k, "paper"]
+        out.loc[k, "verdict_replication"] = "reproduced" if same else "not reproduced"
+    return out
 
 
 def plot_importance(table: pd.DataFrame) -> None:
@@ -190,9 +200,8 @@ def main() -> None:
     sums, months = shap_sums(scale)
     table = importance_table(sums)
     yearly = yearly_categories(sums, months)
-    summary, half_hours = summary_table(table, sums), half_hour_table(scale)
+    summary, half_hours = summary_table(table, yearly), half_hour_table(scale)
     common.save_table(table, "exp4_signal_importance")
-    common.save_table(yearly.reset_index(names="category"), "exp4_category_by_year")
     common.print_table(table.head(15), "Most important signals")
     common.print_table(common.save_table(summary, "exp4_summary"), "Importance summary")
     common.print_table(common.save_table(half_hours, "exp4_half_hours"), "Time of day")

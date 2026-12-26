@@ -120,17 +120,21 @@ def run_window(window: Window, target: str, load: Loader, folder: Path, seeds: i
     xv, yv, seen_valid = _stack([valid_month], load, target)
     # a predictor enters only if it is observed throughout the estimation window
     columns = np.flatnonzero(seen.all(axis=0) & seen_valid.all(axis=0))
-    panels = [load(m) for m in test_months]
-    x_test = np.concatenate([predictor_matrix(p)[:, columns] for p in panels])
 
     def filled(values: np.ndarray) -> np.ndarray:
-        return np.nan_to_num(values, nan=0.5).astype(np.float32)  # rank 0.5 for missing values
+        return np.nan_to_num(values[:, columns], nan=0.5).astype(np.float32)  # missing rank 0.5
 
-    x_test = filled(x_test)
+    x, xv = filled(x), filled(xv)
+    panels, parts = [], []
+    for month in test_months:
+        panel = load(month)
+        parts.append(filled(predictor_matrix(panel)))
+        panels.append({key: panel[key] for key in ("bar", "groups")})
+    x_test = np.concatenate(parts)
+    del panel, parts
     lag = int(np.flatnonzero(columns == PREDICTORS.index("lagRet1"))[0])
     forecasts, settings, booster = models.forecast_window(
-        (filled(x[:, columns]), y), (filled(xv[:, columns]), yv), x_test, lag, seeds, trees, names,
-        selected)
+        (x, y), (xv, yv), x_test, lag, seeds, trees, names, selected)
     stored = {**forecasts, "settings": np.array(json.dumps(settings)),
               "months": np.array(test_months), "rows": np.array([p["bar"].size for p in panels])}
     if target == TUNING_TARGET and booster is not None:

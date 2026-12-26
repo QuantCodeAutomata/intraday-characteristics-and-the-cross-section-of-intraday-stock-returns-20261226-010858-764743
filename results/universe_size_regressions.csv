@@ -1,0 +1,29 @@
+statistic,top50,top200,top500,top1000,paper
+raw beyond Bonferroni,5.0000,23.0000,22.0000,22.0000,127.0000
+raw_controls beyond Bonferroni,1.0000,9.0000,10.0000,15.0000,136.0000
+raw_controls |t| > 10,0.0000,0.0000,0.0000,0.0000,88.0000
+raw mean adjusted R2 (%),1.4025,1.1404,0.9217,0.7500,0.4600
+raw_controls mean adjusted R2 (%),10.5010,7.4577,6.0000,4.6939,3.1200
+significant sign flips with controls,0.0000,0.0000,0.0000,0.0000,19.0000
+net_controls beyond Bonferroni,1.0000,7.0000,7.0000,10.0000,137.0000
+beyond Bonferroni raw and net,1.0000,7.0000,6.0000,10.0000,125.0000
+median compression ratio,0.8964,0.8085,0.7713,0.7422,0.7100
+"compression ratio, first quartile",0.8446,0.7792,0.7263,0.6332,0.4800
+"compression ratio, third quartile",0.9589,0.8838,0.8386,0.8046,0.8100
+correlation of raw coefficients with the paper's,0.7215,0.8609,0.8724,0.8925,
+correlation of raw_controls coefficients with the paper's,0.3546,0.6318,0.4662,0.5321,
+correlation of net coefficients with the paper's,0.5997,0.7680,0.7879,0.8250,
+correlation of net_controls coefficients with the paper's,0.2937,0.5134,0.3042,0.3618,
+"the same for raw_controls, unidentified coefficients included",-0.0463,-0.0395,0.1299,0.2000,
+"the same for net_controls, unidentified coefficients included",0.1020,-0.1191,-0.1590,0.2673,
+signals not identified with controls,4.0000,4.0000,3.0000,3.0000,
+raw coefficient lagRet1,-31.4356,-31.7900,-31.5808,-35.8240,-60.5400
+raw coefficient DepthImb_Sh_Total,10.7599,15.5787,17.1492,21.1296,25.2800
+raw coefficient OrdImb_Sh_Total,-11.8556,-10.6903,-10.0549,-8.2300,-9.8900
+raw coefficient OrdImb_BVC,-17.0935,-18.0057,-15.8778,-15.3233,-15.1800
+raw coefficient Sec_MaxRetTop5,-4.6892,-3.4614,-2.9817,-3.5252,-3.7900
+raw_controls coefficient lagRet1,-35.5345,-38.0094,-39.3147,-43.5769,-71.3600
+raw_controls coefficient DepthImb_Sh_Total,9.3518,15.5689,17.6151,22.1381,23.9400
+raw_controls coefficient OrdImb_Sh_Total,5.3044,2.0989,2.3115,6.2916,12.6300
+raw_controls coefficient OrdImb_BVC,-7.1412,-5.8879,-2.5230,-0.6361,14.9300
+raw_controls coefficient Sec_MaxRetTop5,2.4097,12.7103,10.6185,15.2152,46.1000

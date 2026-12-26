@@ -1,7 +1,8 @@
 """Effect of the universe size on the characteristic sorts and on the forecasts.
 
-The sorts are repeated for the 50 to 1,000 stocks with the largest dollar volume in months spread
-over the sample, and within terciles of the effective spread for the 1,000 largest.  Sorts and
+The sorts and regressions are repeated for the 50 to 1,000 stocks with the largest dollar volume in
+months spread over the sample, and the sorts also within terciles of the effective spread for the
+1,000 largest.  Sorts and
 forecasts are repeated for the 25 to 200 largest on one estimation window.
 Run from the repository root: ``python -m exp.universe_size``.
 """
@@ -16,12 +17,15 @@ import pandas as pd
 from data import data_loader
 from exp import common
 from exp.exp1 import daily_quintiles, sort_table
+from exp.exp2 import coefficient_table, count_table, monthly_slopes
 from src import config as cfg
 from src import forecasting, portfolio
 from src.characteristics import SIGNALS
 
 HEADLINE = ("lagRet1", "lagCumRet2", "DepthImb_Sh_Total", "OrdImb_BVC", "Sec_BowleySkew",
             "Turnover_Total")  # signals the paper highlights in Section 4.1
+REGRESSORS = ("lagRet1", "DepthImb_Sh_Total", "OrdImb_Sh_Total", "OrdImb_BVC",
+              "Sec_MaxRetTop5")  # coefficients the paper highlights in Section 4.3
 SPREAD_RELATED = ("EffectiveSpread", "Impact_HL", "Lambda_Buy", "Size")  # tied to liquidity
 
 
@@ -60,6 +64,22 @@ def sort_rows(size: int, load: forecasting.Loader, months: list[str]) -> list[di
         days.append(panel["dates"].size)
         active.append(np.diff(panel["groups"]).mean())
     rows = comparison_rows(daily, dates, days, active)
+    return [{"stocks": size, "statistic": k, "replication": float(v), "paper": p} for k, v, p in rows]
+
+
+def regression_rows(size: int, load: forecasting.Loader, months: list[str]) -> list[dict]:
+    """Fama-MacBeth counts, fit and highlighted coefficients of one universe."""
+    parts, bars = [], []
+    for month in months:
+        panel = load(month)
+        parts.append(monthly_slopes(panel))
+        bars.append(panel["bar"][panel["groups"][:-1]])
+    table = coefficient_table(parts, np.concatenate(bars))
+    counts = count_table(table)
+    rows = list(zip(counts["statistic"], counts["replication"], counts["paper"]))
+    signals = table.set_index("signal")
+    rows += [(f"{name} coefficient {s}", signals.loc[s, f"{name}_coef"], signals.loc[s, f"paper_{name}"])
+             for name in ("raw", "raw_controls") for s in REGRESSORS]
     return [{"stocks": size, "statistic": k, "replication": float(v), "paper": p} for k, v, p in rows]
 
 
@@ -117,10 +137,13 @@ def panel_of_size(size: int, sizes: tuple[int, ...]) -> forecasting.Loader:
 def main() -> None:
     """Evaluate every universe and save the sorts and the forecasts with a column per size."""
     argparse.ArgumentParser(description=__doc__).parse_args()
-    broad = []
+    broad, regressions = [], []
     for size in cfg.UNIVERSE_BROAD_SIZES:
-        broad += sort_rows(size, panel_of_size(size, cfg.UNIVERSE_BROAD_SIZES),
-                           list(cfg.UNIVERSE_BROAD_MONTHS))
+        load = panel_of_size(size, cfg.UNIVERSE_BROAD_SIZES)
+        broad += sort_rows(size, load, list(cfg.UNIVERSE_BROAD_MONTHS))
+        regressions += regression_rows(size, load, list(cfg.UNIVERSE_BROAD_MONTHS))
+    common.print_table(common.save_table(by_size(regressions), "universe_size_regressions"),
+                       "Fama-MacBeth regressions, " + ", ".join(cfg.UNIVERSE_BROAD_MONTHS))
     common.print_table(common.save_table(by_size(broad), "universe_size_sorts"),
                        "Characteristic sorts, " + ", ".join(cfg.UNIVERSE_BROAD_MONTHS))
     largest = panel_of_size(max(cfg.UNIVERSE_BROAD_SIZES), cfg.UNIVERSE_BROAD_SIZES)

@@ -44,7 +44,7 @@ python -m exp.training_rows               # effect of the training sample size o
 python -m exp.forest_leaf                 # effect of the leaf size on the random forest
 python -m exp.calendar_variables          # effect of the calendar variables on the forecasts
 python -m exp.days_per_month              # effect of the sampled days per month on the sorts
-python -m exp.universe_size               # effect of the number of stocks on sorts and forecasts
+python -m exp.universe_size               # effect of the number of stocks on sorts, regressions, forecasts
 ```
 
 `./reproduce.sh` runs the tests and all experiments in this order. Every experiment downloads or

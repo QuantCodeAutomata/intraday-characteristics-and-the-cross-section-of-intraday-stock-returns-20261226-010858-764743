@@ -14,9 +14,9 @@ net of effective spreads, TreeSHAP importance, conditional sorts, and latency an
   `characteristics.py` build the panel, `portfolio.py`, `regressions.py`, `inference.py` and
   `evaluation.py` hold the statistics, `models.py` and `forecasting.py` the models and the rolling
   scheme, `paper_values.py` the paper's numbers and the verdict rule.
-- `exp/`: `exp1.py` to `exp6.py` are the experiments, `training_rows.py`, `forest_leaf.py` and
-  `universe_size.py` the
-  scale checks, `common.py` the shared options, panels, forecasts and output helpers.
+- `exp/`: `exp1.py` to `exp6.py` are the experiments, `training_rows.py`,
+  `forest_leaf.py`, `calendar_variables.py`, `days_per_month.py` and `universe_size.py` the scale and
+  sensitivity checks, `common.py` the shared options, panels, forecasts and output helpers.
 - `tests/`: all pytest files. `results/`: aggregate tables, static figures and `RESULTS.md`.
 
 ## Commands

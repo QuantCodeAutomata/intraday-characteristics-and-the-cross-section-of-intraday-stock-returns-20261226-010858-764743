@@ -42,6 +42,8 @@ python -m exp.exp5                        # conditional sorts, Tables 7 to 11
 python -m exp.exp6                        # latency and midquote returns, Tables 13 to 15
 python -m exp.training_rows               # effect of the training sample size on the forecasts
 python -m exp.forest_leaf                 # effect of the leaf size on the random forest
+python -m exp.calendar_variables          # effect of the calendar variables on the forecasts
+python -m exp.days_per_month              # effect of the sampled days per month on the sorts
 python -m exp.universe_size               # effect of the number of stocks on sorts and forecasts
 ```
 

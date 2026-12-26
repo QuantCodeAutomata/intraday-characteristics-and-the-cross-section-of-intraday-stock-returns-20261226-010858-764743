@@ -44,7 +44,6 @@ def main() -> None:
     mean = table.groupby(["statistic", "training_months"], sort=False).agg(
         training_rows=("training_rows", "mean"), replication=("replication", "mean"),
         paper=("paper", "first")).reset_index()
-    common.save_table(table, "training_rows_by_year")
     common.print_table(common.save_table(mean, "training_rows"), "Training months")
 
 

@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 import pandas_market_calendars as mcal
 import requests
+import urllib3
 from dotenv import load_dotenv
 from isal import igzip
 
@@ -81,7 +82,7 @@ def massive_get_raw(url: str) -> bytes:
             raw = response.raw.read(decode_content=False)
             if raw[:2] == b"\x1f\x8b":
                 raw = igzip.decompress(raw)
-        except (requests.RequestException, OSError, EOFError) as exc:
+        except (requests.RequestException, urllib3.exceptions.HTTPError, OSError, EOFError) as exc:
             error = type(exc).__name__
         else:
             if response.status_code == 200 and raw[:1] == b"{":
@@ -574,7 +575,7 @@ def _author_file(name: str, dates: list[str]) -> pd.DataFrame:
         "ITI": (cfg.ITI_URL, "ITIs_extended_1993_2024.csv", "%Y-%m-%d", "date",
                 ["permno", "ITI(13D)", "ITI(impatient)", "ITI(short)"]),
         "HFOIV": (cfg.HFOIV_URL, "HFOIV.csv", "%Y-%m-%d", "date", ["permno", "HFOIV"]),
-        "QIDRes": (cfg.QIDRES_URL, "QID_Res_2010-2019.csv", "%Y%m%d", "date",
+        "QIDRes": (cfg.QIDRES_URL, "QID_QIDRes_2010-2019.csv", "%Y%m%d", "date",
                    ["permno", "symbol", "qid10ms_res"]),
         "MIA": (cfg.MIA_URL, "", "%-m/%-d/%Y", "DATE", ["PERMNO", "MIA"]),
         "CPIE": (cfg.CPIE_URL, "cpie_daily.csv", "%Y%m%d", "date", ["permno", "cpie_pin", "cpie_dy"]),
@@ -644,7 +645,9 @@ def daily_measures(months: list[str], size: int, days: int) -> dict[str, dict[st
     def build() -> dict[str, dict[str, np.ndarray]]:
         metas = {m: load_month(m, size, days) for m in months}
         lagged = {m: previous_sessions(meta["dates"][1:]) for m, meta in metas.items()}
-        wanted = sorted({d for values in lagged.values() for d in values})
+        sampled = [d for m in pd.period_range(cfg.FIRST_TEST_MONTH, cfg.LAST_MONTH, freq="M")
+                   for d in month_days(str(m), days)[0]]
+        wanted = sorted(set(previous_sessions(sampled)))
         tables = {name: _author_file(name, wanted) for name in sorted(set(DAILY_MEASURES.values()))}
         universes = pd.concat([metas[m]["universe"][["ticker", "cik"]].assign(date=d)
                                for m in months for d in lagged[m]], ignore_index=True)

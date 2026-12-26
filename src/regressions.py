@@ -58,7 +58,8 @@ def cross_sectional_slopes(x: np.ndarray, y: np.ndarray, groups: np.ndarray, con
 
     Returns:
         Slopes and adjusted R2, both (interval, signal, variable).  A signal that is constant
-        or spanned by the controls in an interval gives NaN.
+        in an interval, or keeps less than ``cfg.MIN_UNEXPLAINED_SHARE`` of its variance after
+        the controls, gives NaN because its slope is not identified.
     """
     m, p, d = groups.size - 1, x.shape[1], y.shape[1]
     slope, fit = np.full((m, p, d), np.nan), np.full((m, p, d), np.nan)
@@ -75,13 +76,13 @@ def cross_sectional_slopes(x: np.ndarray, y: np.ndarray, groups: np.ndarray, con
             if (controls == j).any():
                 basis = _basis(xg[:, controls[controls != j]])
             v = xg[:, j].copy()
-            size = np.sqrt((v * v).sum())
+            size = ((v - v.mean()) ** 2).sum()
             for _ in range(2):
                 for c in range(basis.shape[1]):
                     v -= (basis[:, c] * v).sum() * basis[:, c]
             left = (v * v).sum()
             freedom = n - basis.shape[1] - 1
-            if np.sqrt(left) <= 1e-6 * size or freedom < 1:
+            if left <= cfg.MIN_UNEXPLAINED_SHARE * size + 1e-12 or freedom < 1:
                 continue
             for e in range(d):
                 r = yg[:, e] - yg[:, e].mean()

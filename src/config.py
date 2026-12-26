@@ -63,6 +63,7 @@ FACTORS = ("MKT", "SMB", "HML", "RMW", "CMA", "MOM")  # five factors plus moment
 BONFERRONI_T = 3.63  # 5% threshold for 174 tests
 SIGNIFICANT_T = 1.96  # 5% threshold of a single test
 MIN_CROSS_SECTION = 20  # stocks required in a regression; not specified in the paper
+MIN_UNEXPLAINED_SHARE = 0.01  # variance a signal must keep after the controls; not specified in the paper
 QUINTILES = 5  # portfolios of the unconditional sorts
 TERCILES = 3  # groups of the conditional sorts
 CONTROLS = ("lagRet1", "Size", "Sec_RV", "EffectiveSpread", "PriceImpactLag", "DepthImb_Sh_Total",
@@ -105,3 +106,21 @@ NN_BATCH = 10_000  # rows per gradient step
 NN_EPOCHS = 100  # maximum epochs
 NN_PATIENCE = 5  # epochs without improvement before stopping
 BATCH_NORM_MOMENTUM = 0.1  # update rate of the running statistics; PyTorch default
+
+# ------------------------------------------------------------------ evaluation (Sections 5 and 6)
+RECESSIONS = (("2007-12", "2009-06"), ("2020-02", "2020-04"))  # NBER recessions, first to last month
+FIRST_HALF_HOUR_BAR = 6  # interval ending 10:00: first forecast of the half hour ending 10:30
+HALF_HOURS = tuple(f"{10 + (30 * k + 30) // 60}:{(30 * k + 30) % 60:02d}" for k in range(12))  # end times
+SHAP_SHOWN = 50  # signals in the importance figure
+SESSION_SHOWN = 15  # signals compared across sessions
+INFORMATION_SIGNALS = ("PriceImpactLag",)  # conditioning characteristics, Table 7
+INFORMATION_MEASURES = ("ITI(13D)", "ITI(impatient)", "ITI(short)", "QIDRes", "MIA", "CPIE(PIN)",
+                        "CPIE(DY)")  # published daily measures, Table 7
+INVENTORY_SIGNALS = ("RealizedSpreadLag", "SD_ShImb")  # conditioning characteristics, Table 8
+INVENTORY_MEASURES = ("HFOIV",)  # published daily measure, Table 8
+DIRECTION_SIGNALS = ("OrdImb_Sh_Total", "lagRet1")  # order flow and past returns, by leg
+ATTENTION_SIGNALS = ("Size", "PriceDelay1")  # conditioning characteristics of attention
+ARBITRAGE_SIGNALS = ("EffectiveSpread", "RelSpreadSum_all", "SD_EffSpread", "Illiq_Amihud", "Price",
+                     "Sec_RV", "IdioVol", "Realized_Jump")  # costs of arbitrage
+RETAIL_SIGNALS = ("OrdImb_Sh_RetailSubpenny", "OrdImb_Num_RetailSubpenny", "OrdImb_Sh_RetailQMid",
+                  "OrdImb_Num_RetailQMid")  # retail flow, by leg

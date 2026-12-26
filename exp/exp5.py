@@ -13,7 +13,6 @@ from src import evaluation, inference, portfolio
 from src.characteristics import SIGNALS
 from src.paper_values import conditional_values
 
-TARGETS = tuple(f"trade{h}" for h in cfg.HORIZONS)
 RELEASE_GROUPS = 3  # no release, day before, release day
 LEG_VARIABLES = (*cfg.DIRECTION_SIGNALS, *cfg.RETAIL_SIGNALS)  # legs are reported separately
 METRICS = ("R2", "short", "long", "LS")
@@ -145,9 +144,10 @@ def plot_differentials(table: pd.DataFrame, name: str, title: str) -> None:
 def main() -> None:
     """Run the conditional sorts at every horizon and save the tables and the figure."""
     scale = common.parse_scale(__doc__)
-    common.compute_forecasts(TARGETS, scale)
-    table = with_paper(pd.concat([conditional_table(t, scale) for t in TARGETS], ignore_index=True))
-    five_minutes = table[table["target"] == TARGETS[0]]
+    targets = tuple(f"trade{h}" for h in scale.horizons)
+    common.compute_forecasts(targets, scale)
+    table = with_paper(pd.concat([conditional_table(t, scale) for t in targets], ignore_index=True))
+    five_minutes = table[table["target"] == targets[0]]
     common.save_table(table, "exp5_conditional")
     common.print_table(five_minutes, "Tables 7 to 11, five minutes")
     plot_differentials(five_minutes, "exp5_differentials",

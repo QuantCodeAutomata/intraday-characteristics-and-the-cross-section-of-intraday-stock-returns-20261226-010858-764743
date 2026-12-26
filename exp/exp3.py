@@ -13,8 +13,6 @@ from src import evaluation, inference, portfolio
 from src.models import ALL_FORECASTS
 from src.paper_values import model_values
 
-TARGETS = tuple(f"trade{h}" for h in cfg.HORIZONS)
-
 
 def performance_row(track: evaluation.Track, benchmark: evaluation.Track, month: np.ndarray,
                     sampled: bool) -> dict[str, float]:
@@ -97,11 +95,10 @@ def plot_cumulative(tracks: dict[str, evaluation.Track], month: np.ndarray, samp
 def plot_horizons(table: pd.DataFrame, name: str, title: str) -> None:
     """R2 and net return by horizon for selected models."""
     figure, axes = common.plt.subplots(1, 3, figsize=(14, 4))
-    minutes = 5 * np.array(cfg.HORIZONS)
     for model in ("AR1", "LMED", "RF", "GBT", "NLMED", "MED"):
         rows = table[table["model"] == model]
         for axis, column in zip(axes, ("r2", "hl", "ls")):
-            axis.plot(minutes[: len(rows)], rows[column], marker="o", label=model)
+            axis.plot(5 * rows["target"].str[-1].astype(int), rows[column], marker="o", label=model)
     for axis, label in zip(axes, ("Out-of-sample R2 (%)", "Gross H-L (% per month)",
                                   "Net L+S (% per month)")):
         axis.axhline(0, color="black", linewidth=0.7)
@@ -114,18 +111,19 @@ def plot_horizons(table: pd.DataFrame, name: str, title: str) -> None:
 def main() -> None:
     """Forecast every horizon and save the tables and figures."""
     scale = common.parse_scale(__doc__)
-    common.compute_forecasts(TARGETS, scale)
+    targets = tuple(f"trade{h}" for h in scale.horizons)
+    common.compute_forecasts(targets, scale)
     tables, alphas = [], []
-    for target in TARGETS:
+    for target in targets:
         tracks, month, dates = common.model_tracks(target, scale)
         tables.append(performance_table(target, f"trade_{target[5:]}", tracks, month, scale.sampled))
         alphas.append(alpha_table(target, tracks, month, data_loader.daily_factors(dates),
                                   scale.sampled))
-        if target == TARGETS[0]:
+        if target == targets[0]:
             plot_cumulative(tracks, month, scale.sampled)
     table, alpha = pd.concat(tables, ignore_index=True), pd.concat(alphas, ignore_index=True)
     paper = model_values()[("trade_1", "alpha")]
-    alpha["paper_alpha"] = [paper[m] if t == TARGETS[0] else np.nan
+    alpha["paper_alpha"] = [paper[m] if t == targets[0] else np.nan
                             for m, t in zip(alpha["model"], alpha["target"])]
     alpha = common.add_verdicts(alpha, {"alpha_pct": "paper_alpha"})
     common.print_table(common.save_table(table, "exp3_performance"), "Tables 4 to 6")

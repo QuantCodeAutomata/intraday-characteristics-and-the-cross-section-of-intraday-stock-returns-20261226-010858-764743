@@ -39,7 +39,11 @@ DAYS_PER_MONTH_PAPER = 0  # 0 keeps every full trading day of the month
 DAYS_PER_MONTH_RUN = 3  # consecutive full trading days per month
 RANKING_DAYS = 5  # sessions before the month used for the dollar-volume ranking
 
-HORIZONS = (1, 2, 3, 4, 5, 6)  # forecast horizons in five-minute intervals
+HORIZONS = (1, 2, 3, 4, 5, 6)  # forecast horizons of the paper in five-minute intervals
+HORIZONS_RUN = (1, 2, 3, 6)  # horizons forecast in the executed configuration
+UNIVERSE_SIZES = (25, 50, 100, 200)  # universes compared in the check of the universe size
+UNIVERSE_CHECK_MONTHS = ("2008-12", "2010-12")  # first and last month of that check
+UNIVERSE_CHECK_MODELS = ("LS", "GBT", "NN3")  # models estimated for every universe
 
 # ------------------------------------------------------------------ characteristics (Table IA1)
 TRAILING_BARS = 78  # five-minute returns in a trailing window, one trading day

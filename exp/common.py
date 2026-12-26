@@ -29,6 +29,7 @@ class Scale(NamedTuple):
     seeds: int  # networks averaged per architecture
     trees: int  # trees of the random forest
     stride: int  # every stride-th cross-section enters the SHAP averages
+    horizons: tuple[int, ...]  # forecast horizons in five-minute intervals
     reuse: bool  # settings chosen on the five-minute return are reused for other targets
 
     @property
@@ -38,10 +39,10 @@ class Scale(NamedTuple):
 
 
 RUN = Scale(cfg.UNIVERSE_SIZE_RUN, cfg.DAYS_PER_MONTH_RUN, cfg.RETRAIN_MONTHS_RUN, cfg.NN_SEEDS_RUN,
-            cfg.RF_TREES_RUN, cfg.SHAP_STRIDE_RUN, not cfg.TUNE_EACH_TARGET_RUN)
+            cfg.RF_TREES_RUN, cfg.SHAP_STRIDE_RUN, cfg.HORIZONS_RUN, not cfg.TUNE_EACH_TARGET_RUN)
 PAPER = Scale(cfg.UNIVERSE_SIZE_PAPER, cfg.DAYS_PER_MONTH_PAPER, cfg.RETRAIN_MONTHS_PAPER,
               cfg.NN_SEEDS_PAPER, cfg.RF_TREES_PAPER, cfg.SHAP_STRIDE_PAPER,
-              not cfg.TUNE_EACH_TARGET_PAPER)
+              cfg.HORIZONS, not cfg.TUNE_EACH_TARGET_PAPER)
 
 
 def parse_scale(description: str) -> Scale:

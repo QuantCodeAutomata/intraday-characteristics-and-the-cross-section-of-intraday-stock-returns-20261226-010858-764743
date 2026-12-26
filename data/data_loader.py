@@ -802,6 +802,23 @@ def load_month(month: str, size: int, days: int) -> MonthTicks:
     return {**meta, "market_open": np.array([market_open(d) for d in dates]), "raw": raw}
 
 
+def build_panel(month_ticks: MonthTicks, month: str) -> dict[str, np.ndarray]:
+    """Prediction panel of the stocks in ``month_ticks``."""
+    first = pd.Timestamp(month)
+    sessions = full_sessions(str((first - pd.DateOffset(months=1)).date()),
+                             str((first + pd.DateOffset(months=2, days=-1)).date()))
+    panel = characteristics.month_panel(month_ticks, sessions)
+    panel["ticker"] = np.array(month_ticks["universe"]["ticker"], str)
+    return panel
+
+
+def load_largest(month: str, size: int, stored: int, days: int) -> dict[str, np.ndarray]:
+    """Panel of the ``size`` most traded stocks among the ``stored`` stocks of a month."""
+    whole = load_month(month, stored, days)
+    part = {key: whole[key][:size] for key in ("universe", "raw", "previous_close", "shares")}
+    return build_panel({**whole, **part}, month)
+
+
 def load_panel(month: str, size: int, days: int) -> dict[str, np.ndarray]:
     """Prediction panel of one month (see ``characteristics.month_panel``), cached."""
     folder = Path(cfg.CACHE_DIR) / "panel" / f"n{size}_d{days}"
@@ -809,12 +826,7 @@ def load_panel(month: str, size: int, days: int) -> dict[str, np.ndarray]:
     if path.exists():
         with np.load(path) as stored:
             return dict(stored)
-    first = pd.Timestamp(month)
-    sessions = full_sessions(str((first - pd.DateOffset(months=1)).date()),
-                             str((first + pd.DateOffset(months=2, days=-1)).date()))
-    month_ticks = load_month(month, size, days)
-    panel = characteristics.month_panel(month_ticks, sessions)
-    panel["ticker"] = np.array(month_ticks["universe"]["ticker"], str)
+    panel = build_panel(load_month(month, size, days), month)
     folder.mkdir(parents=True, exist_ok=True)
     partial = path.with_suffix(f".{os.getpid()}.tmp.npz")  # parallel readers never see a partial file
     np.savez(partial, **panel)

@@ -63,6 +63,22 @@ def sort_table(daily: np.ndarray, month: np.ndarray, factors: np.ndarray, sample
     return common.add_verdicts(pd.DataFrame(rows), {"ls_pct": "paper_ls_pct"})
 
 
+def sample_table(days: list[int], sizes: list[int], names: list[int]) -> pd.DataFrame:
+    """Size of the prediction sample next to the paper's (Section 3.1).
+
+    Args:
+        days: Trading days in every month.
+        sizes: Stocks in every cross-section.
+        names: Stocks with a forecast on every day.
+    """
+    values = {"months": (len(days), 252), "trading days": (sum(days), 5238),
+              "stocks per day": (np.mean(names), 2099), "cross-sections": (len(sizes), np.nan),
+              "stocks per cross-section": (np.mean(sizes), np.nan),
+              "stock-intervals": (sum(sizes), np.nan)}
+    return pd.DataFrame([{"statistic": k, "replication": float(v), "paper": p}
+                         for k, (v, p) in values.items()])
+
+
 def count_table(table: pd.DataFrame) -> pd.DataFrame:
     """Numbers of significant signals next to the paper's."""
     paper = signal_values()
@@ -109,14 +125,18 @@ def main() -> None:
     """Run the sorts and save the tables and the figure."""
     scale = common.parse_scale(__doc__)
     load = common.panel_loader(scale)
-    daily, dates, days = [], [], []
+    daily, dates, days, sizes, names = [], [], [], [], []
     for month in common.prediction_months():
         panel = load(month)
+        sizes += list(np.diff(panel["groups"]))
+        names += [np.unique(panel["stock"][panel["day"] == d]).size
+                  for d in range(panel["dates"].size)]
         daily.append(daily_quintiles(panel))
         dates += list(panel["dates"])
         days.append(panel["dates"].size)
     factors = data_loader.daily_factors(dates)
     print(f"{len(dates)} days from {dates[0]} to {dates[-1]}")
+    common.print_table(common.save_table(sample_table(days, sizes, names), "sample"), "Sample")
     table = sort_table(np.concatenate(daily), common.month_of_day(days), factors, scale.sampled)
     common.save_table(table, "exp1_all_signals")
     top = table.loc[table["ls_pct"].abs().sort_values(ascending=False).index]

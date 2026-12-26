@@ -1,6 +1,7 @@
-"""Effect of the universe size on sorts and forecasts, on one estimation window.
+"""Effect of the universe size on the characteristic sorts and on the forecasts.
 
-The same months are evaluated for the 25, 50, 100 and 200 stocks with the largest dollar volume.
+The sorts are repeated for the 50 to 1,000 stocks with the largest dollar volume in months spread
+over the sample, and sorts and forecasts for the 25 to 200 largest on one estimation window.
 Run from the repository root: ``python -m exp.universe_size``.
 """
 
@@ -19,6 +20,7 @@ from src import forecasting
 
 HEADLINE = ("lagRet1", "lagCumRet2", "DepthImb_Sh_Total", "OrdImb_BVC", "Sec_BowleySkew",
             "Turnover_Total")  # signals the paper highlights in Section 4.1
+SPREAD_RELATED = ("EffectiveSpread", "Impact_HL", "Lambda_Buy", "Size")  # tied to liquidity
 
 
 def sort_rows(size: int, load: forecasting.Loader, months: list[str]) -> list[dict]:
@@ -34,12 +36,15 @@ def sort_rows(size: int, load: forecasting.Loader, months: list[str]) -> list[di
                        data_loader.daily_factors(dates), True)
     paper, own = table["paper_ls_pct"].to_numpy(), table["ls_pct"].to_numpy()
     returns = table.set_index("signal")
+    strong = table["paper_t"].abs().to_numpy() > cfg.BONFERRONI_T
     rows = [("stocks per interval", float(np.mean(active)), np.nan),
             ("mean |return| over signals", np.abs(own).mean(), np.abs(paper).mean()),
             ("slope of returns on the paper's returns", float(paper @ own / (paper @ paper)), 1.0),
             ("correlation with the paper's returns", float(np.corrcoef(own, paper)[0, 1]), 1.0),
+            ("signals with the paper's sign (%), paper's |t| beyond Bonferroni",
+             100 * float((np.sign(own) == np.sign(paper))[strong].mean()), 100.0),
             *((f"long-short return {s}", returns.loc[s, "ls_pct"], returns.loc[s, "paper_ls_pct"])
-              for s in HEADLINE)]
+              for s in HEADLINE + SPREAD_RELATED)]
     return [{"stocks": size, "statistic": k, "replication": float(v), "paper": p} for k, v, p in rows]
 
 
@@ -56,28 +61,42 @@ def forecast_rows(size: int, load: forecasting.Loader, months: list[str], folder
     return [{"stocks": size, **row} for row in common.forecast_statistics(panels, forecasts, target)]
 
 
+def by_size(rows: list[dict]) -> pd.DataFrame:
+    """Statistics in rows and universe sizes in columns, next to the paper's values."""
+    table = pd.DataFrame(rows)
+    wide = table.pivot(index="statistic", columns="stocks", values="replication")
+    wide = wide.loc[table["statistic"].unique()].rename(columns=lambda n: f"top{n}").reset_index()
+    paper = table.drop_duplicates("statistic").set_index("statistic")["paper"]
+    return wide.assign(paper=wide["statistic"].map(paper))
+
+
+def panel_of_size(size: int, sizes: tuple[int, ...]) -> forecasting.Loader:
+    """Loader of the ``size`` largest stocks, cut from the largest universe of ``sizes``."""
+    return functools.lru_cache(maxsize=None)(functools.partial(
+        data_loader.load_largest, size=size, stored=max(sizes), days=cfg.DAYS_PER_MONTH_RUN))
+
+
 def main() -> None:
-    """Evaluate every universe and save one table with a column per size."""
+    """Evaluate every universe and save the sorts and the forecasts with a column per size."""
     argparse.ArgumentParser(description=__doc__).parse_args()
+    broad = []
+    for size in cfg.UNIVERSE_BROAD_SIZES:
+        broad += sort_rows(size, panel_of_size(size, cfg.UNIVERSE_BROAD_SIZES),
+                           list(cfg.UNIVERSE_BROAD_MONTHS))
+    common.print_table(common.save_table(by_size(broad), "universe_size_sorts"),
+                       "Characteristic sorts, " + ", ".join(cfg.UNIVERSE_BROAD_MONTHS))
     months = data_loader.sample_months()
     start, end = (months.index(m) for m in cfg.UNIVERSE_CHECK_MONTHS)
     months = months[start: end + 1]
     assert len(months) > cfg.TRAIN_MONTHS + 1
     rows = []
     for size in cfg.UNIVERSE_SIZES:
-        load = functools.lru_cache(maxsize=None)(functools.partial(
-            data_loader.load_largest, size=size, stored=max(cfg.UNIVERSE_SIZES),
-            days=cfg.DAYS_PER_MONTH_RUN))
+        load = panel_of_size(size, cfg.UNIVERSE_SIZES)
         folder = Path(cfg.CACHE_DIR) / "forecasts" / f"universe{size}"
         folder.mkdir(parents=True, exist_ok=True)
         rows += sort_rows(size, load, months) + forecast_rows(size, load, months, folder)
-        load.cache_clear()
-    table = pd.DataFrame(rows)
-    wide = table.pivot(index="statistic", columns="stocks", values="replication")
-    wide = wide.loc[table["statistic"].unique()].rename(columns=lambda n: f"top{n}").reset_index()
-    wide["paper"] = wide["statistic"].map(table.drop_duplicates("statistic")
-                                          .set_index("statistic")["paper"])
-    common.print_table(common.save_table(wide, "universe_size"), "Universe size, 2008-12 to 2010-12")
+    common.print_table(common.save_table(by_size(rows), "universe_size_forecasts"),
+                       "Sorts and forecasts, {} to {}".format(*cfg.UNIVERSE_CHECK_MONTHS))
 
 
 if __name__ == "__main__":

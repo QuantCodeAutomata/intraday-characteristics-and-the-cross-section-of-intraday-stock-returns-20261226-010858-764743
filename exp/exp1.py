@@ -60,7 +60,7 @@ def sort_table(daily: np.ndarray, month: np.ndarray, factors: np.ndarray, sample
                      "sharpe": summary["sharpe"], "sharpe_daily": summary["sharpe_daily"],
                      "months": spread.size - start, "paper_ls_pct": paper[name]["sort_pct"],
                      "paper_t": paper[name]["sort_t"]})
-    return pd.DataFrame(rows)
+    return common.add_verdicts(pd.DataFrame(rows), {"ls_pct": "paper_ls_pct"})
 
 
 def count_table(table: pd.DataFrame) -> pd.DataFrame:
@@ -80,7 +80,7 @@ def count_table(table: pd.DataFrame) -> pd.DataFrame:
               "replication": float((np.sign(table["ls_pct"]) == np.sign(sorts))[strong].mean()),
               "paper": np.nan},
              {"statistic": "signals tested", "replication": float(len(table)), "paper": 174}]
-    return pd.DataFrame(rows)
+    return common.add_verdicts(pd.DataFrame(rows), {"replication": "paper"})
 
 
 def plot_signals(table: pd.DataFrame, value: str, title: str, label: str, name: str) -> None:

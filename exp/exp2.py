@@ -60,7 +60,7 @@ def coefficient_table(parts: list[dict], bar: np.ndarray) -> pd.DataFrame:
         for suffix in ("", "_controls"):
             row[f"compression{suffix}"] = regressions.compression_ratio(
                 row[f"net{suffix}_coef"], row[f"raw{suffix}_coef"], row[f"raw{suffix}_t"])
-    return pd.DataFrame(rows)
+    return common.add_verdicts(pd.DataFrame(rows), {f"{s}_coef": f"paper_{s}" for s in SPECIFICATIONS})
 
 
 def count_table(table: pd.DataFrame) -> pd.DataFrame:
@@ -86,7 +86,7 @@ def count_table(table: pd.DataFrame) -> pd.DataFrame:
                      "replication": float(np.corrcoef(pair.to_numpy().T)[0, 1]), "paper": np.nan})
     rows.append({"statistic": "signals not identified with controls",
                  "replication": float(table["raw_controls_coef"].isna().sum()), "paper": np.nan})
-    return pd.DataFrame(rows)
+    return common.add_verdicts(pd.DataFrame(rows), {"replication": "paper"})
 
 
 def top_table(table: pd.DataFrame, name: str) -> pd.DataFrame:
@@ -96,7 +96,8 @@ def top_table(table: pd.DataFrame, name: str) -> pd.DataFrame:
     top = order.groupby("category", sort=False).head(5)
     rank = top["category"].map(list(CATEGORIES).index)
     columns = ["category", "signal", f"{name}_coef", f"{name}_t", f"{name}_r2", column,
-               f"{name}_controls_t", f"{name}_controls_r2", f"paper_{name}", f"paper_{name}_controls"]
+               f"{name}_controls_t", f"{name}_controls_r2", f"paper_{name}", f"paper_{name}_controls",
+               f"verdict_{name}_coef", f"verdict_{column}"]
     if name == "net":
         columns += ["compression", "compression_controls"]
     return top.assign(rank=rank).sort_values("rank", kind="stable")[columns]

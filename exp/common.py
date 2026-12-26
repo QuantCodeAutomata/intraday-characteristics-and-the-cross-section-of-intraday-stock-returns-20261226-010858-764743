@@ -14,8 +14,8 @@ import pandas as pd
 
 from data import data_loader
 from src import config as cfg
-from src import evaluation, forecasting
-from src.paper_values import verdict
+from src import evaluation, forecasting, portfolio
+from src.paper_values import model_values, verdict
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 
@@ -105,6 +105,32 @@ def model_tracks(target: str, scale: Scale) -> tuple[dict[str, evaluation.Track]
         dates += list(panel["dates"])
     tracks = {name: evaluation.join_tracks(part) for name, part in parts.items()}
     return tracks, month_of_day(days), dates
+
+
+def forecast_statistics(panels: list[dict[str, np.ndarray]], forecasts: dict[str, np.ndarray],
+                        target: str) -> list[dict[str, object]]:
+    """R2, gross H-L and net L+S of every model on consecutive sampled months.
+
+    Args:
+        panels: Test panels in the order of the forecast rows.
+        forecasts: Forecasts by model over the concatenated panels.
+        target: Key of ``forecasting.TARGETS``; the paper's values are those of five minutes.
+    """
+    first = np.cumsum([0] + [p["bar"].size for p in panels])
+    month = month_of_day([p["dates"].size for p in panels])
+    paper = model_values()
+    rows = []
+    for name, forecast in forecasts.items():
+        track = evaluation.join_tracks([evaluation.forecast_track(p, forecast[a:b], target)
+                                        for p, a, b in zip(panels, first[:-1], first[1:])])
+        quintiles = portfolio.monthly_returns(track["quintiles"], month, True)
+        legs = evaluation.monthly_legs(track, month, True)[0][:, 0, 2]
+        values = {"R2": evaluation.r2_by_group(track)[0],
+                  "HL": 100 * float((quintiles[:, -1] - quintiles[:, 0]).mean()),
+                  "LS": 100 * float(legs.mean())}
+        rows += [{"statistic": f"{name} {metric}", "replication": value,
+                  "paper": paper[("trade_1", metric)][name]} for metric, value in values.items()]
+    return rows
 
 
 def add_verdicts(table: pd.DataFrame, pairs: dict[str, str]) -> pd.DataFrame:

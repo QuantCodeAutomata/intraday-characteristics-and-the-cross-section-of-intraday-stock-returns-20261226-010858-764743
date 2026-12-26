@@ -89,7 +89,8 @@ def shap_by_session(booster: tuple, x: np.ndarray, bar: np.ndarray, columns: np.
 
 
 def run_window(window: Window, target: str, load: Loader, folder: Path, seeds: int, trees: int,
-               stride: int, reuse: bool, names: tuple[str, ...] = models.MODELS) -> str:
+               stride: int, reuse: bool, names: tuple[str, ...] = models.MODELS,
+               settings_folder: Path | None = None) -> str:
     """Estimate every model for one window and store the forecasts of its test months.
 
     Writes ``<target>_<first test month>.npz`` in ``folder`` with one array per model (rows of
@@ -103,9 +104,10 @@ def run_window(window: Window, target: str, load: Loader, folder: Path, seeds: i
         folder: Cache folder outside the repository.
         seeds: Network seeds to average.
         trees: Trees of the random forest.
-        stride: TreeSHAP values are computed for every ``stride``-th cross-section.
+        stride: TreeSHAP values are computed for every ``stride``-th cross-section, 0 for none.
+        reuse: Take the settings chosen for ``TUNING_TARGET`` in the same test period.
         names: Models to run.
-        reuse: Take the settings chosen for ``TUNING_TARGET`` in the same window.
+        settings_folder: Folder of the settings to reuse, also for ``TUNING_TARGET``.
     """
     train_months, valid_month, test_months = window
     path = folder / f"{target}_{test_months[0]}.npz"
@@ -113,8 +115,8 @@ def run_window(window: Window, target: str, load: Loader, folder: Path, seeds: i
         return f"{path.stem}: cached"
     start = time.time()
     selected = None
-    if reuse and target != TUNING_TARGET:
-        with np.load(folder / f"{TUNING_TARGET}_{test_months[0]}.npz") as tuned:
+    if settings_folder or (reuse and target != TUNING_TARGET):
+        with np.load((settings_folder or folder) / f"{TUNING_TARGET}_{test_months[0]}.npz") as tuned:
             selected = json.loads(str(tuned["settings"]))
     x, y, seen = _stack(train_months, load, target)
     xv, yv, seen_valid = _stack([valid_month], load, target)
@@ -137,7 +139,7 @@ def run_window(window: Window, target: str, load: Loader, folder: Path, seeds: i
         (x, y), (xv, yv), x_test, lag, seeds, trees, names, selected)
     stored = {**forecasts, "settings": np.array(json.dumps(settings)),
               "months": np.array(test_months), "rows": np.array([p["bar"].size for p in panels])}
-    if target == TUNING_TARGET and booster is not None:
+    if stride and target == TUNING_TARGET and booster is not None:
         edges = np.append(0, np.cumsum(stored["rows"]))
         parts = []
         for first, panel in zip(edges[:-1], panels):

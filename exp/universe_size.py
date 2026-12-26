@@ -15,8 +15,7 @@ from data import data_loader
 from exp import common
 from exp.exp1 import daily_quintiles, sort_table
 from src import config as cfg
-from src import evaluation, forecasting, portfolio
-from src.paper_values import model_values
+from src import forecasting
 
 HEADLINE = ("lagRet1", "lagCumRet2", "DepthImb_Sh_Total", "OrdImb_BVC", "Sec_BowleySkew",
             "Turnover_Total")  # signals the paper highlights in Section 4.1
@@ -50,26 +49,11 @@ def forecast_rows(size: int, load: forecasting.Loader, months: list[str], folder
     test = months[cfg.TRAIN_MONTHS + 1:]
     target = forecasting.TUNING_TARGET
     print(forecasting.run_window((train, valid, test), target, load, folder, cfg.NN_SEEDS_RUN,
-                                 cfg.RF_TREES_RUN, cfg.SHAP_STRIDE_RUN, False,
+                                 cfg.RF_TREES_RUN, 0, False,
                                  cfg.UNIVERSE_CHECK_MODELS), flush=True)
     forecasts = forecasting.load_forecasts(folder, target, test)
     panels = [load(month) for month in test]
-    first = np.cumsum([0] + [p["bar"].size for p in panels])
-    month = common.month_of_day([p["dates"].size for p in panels])
-    paper = model_values()
-    rows = []
-    for name, forecast in forecasts.items():
-        track = evaluation.join_tracks([
-            evaluation.forecast_track(p, forecast[a:b], target)
-            for p, a, b in zip(panels, first[:-1], first[1:])])
-        quintiles = portfolio.monthly_returns(track["quintiles"], month, True)
-        legs = evaluation.monthly_legs(track, month, True)[0][:, 0, 2]
-        values = {"R2": evaluation.r2_by_group(track)[0],
-                  "HL": 100 * float((quintiles[:, -1] - quintiles[:, 0]).mean()),
-                  "LS": 100 * float(legs.mean())}
-        rows += [{"stocks": size, "statistic": f"{name} {metric}", "replication": value,
-                  "paper": paper[("trade_1", metric)][name]} for metric, value in values.items()]
-    return rows
+    return [{"stocks": size, **row} for row in common.forecast_statistics(panels, forecasts, target)]
 
 
 def main() -> None:

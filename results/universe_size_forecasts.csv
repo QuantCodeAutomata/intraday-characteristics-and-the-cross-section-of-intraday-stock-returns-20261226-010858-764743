@@ -1,0 +1,25 @@
+statistic,top25,top50,top100,top200,paper
+stocks per interval,24.9217,49.7530,99.0826,193.4328,
+mean |return| over signals,7.9783,6.6054,6.3736,6.1322,5.0959
+slope of returns on the paper's returns,0.4588,0.4494,0.4570,0.4730,1.0000
+correlation with the paper's returns,0.4783,0.5661,0.6040,0.6311,1.0000
+"signals with the paper's sign (%), paper's |t| beyond Bonferroni",64.3411,69.7674,76.7442,79.8450,100.0000
+long-short return lagRet1,-22.4545,-17.6087,-15.1414,-14.0127,-53.5300
+long-short return lagCumRet2,-26.6137,-23.7536,-18.5074,-19.0947,-45.4800
+long-short return DepthImb_Sh_Total,18.2364,14.1806,17.5347,18.2680,21.3200
+long-short return OrdImb_BVC,-20.9222,-25.3996,-19.8724,-20.2848,-13.2700
+long-short return Sec_BowleySkew,-9.7659,-7.3241,-4.5184,-3.5894,-20.6500
+long-short return Turnover_Total,15.9065,10.8392,11.5723,12.2420,5.9200
+long-short return EffectiveSpread,4.0863,7.3769,9.8600,9.3790,3.3000
+long-short return Impact_HL,-4.5043,-1.3432,-0.9808,-1.1104,2.4800
+long-short return Lambda_Buy,-5.5600,-5.7125,0.5289,-0.8430,8.1300
+long-short return Size,-9.3146,-5.7918,-9.3520,-6.7815,-4.3300
+LS R2,-0.5967,-0.3896,-0.1855,-0.1467,-0.0600
+LS HL,28.4389,24.2212,28.7936,31.1099,56.3000
+LS LS,-10.3820,-8.1307,-1.7450,0.4988,-3.6000
+GBT R2,0.1538,0.1371,-0.0153,-0.1004,1.1200
+GBT HL,41.5522,37.4211,32.5873,34.1709,87.4000
+GBT LS,1.6990,1.8258,4.4484,7.5632,24.7000
+NN3 R2,-1.0319,-0.8485,-0.2298,-0.2878,0.8500
+NN3 HL,10.9521,17.0659,21.9860,23.3177,90.1000
+NN3 LS,-15.7170,-13.1052,-8.8396,-9.2020,24.2000

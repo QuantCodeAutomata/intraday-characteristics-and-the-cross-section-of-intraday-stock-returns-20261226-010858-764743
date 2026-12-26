@@ -1,8 +1,9 @@
 """Market-data access: ticks, reference data, factors and event data.
 
-Trades, NBBO quotes, reference data, unadjusted daily dollar volume, splits, news and
-filings come from the Massive REST API.  Factor returns come from Kenneth French's
-library.  Everything downloaded is cached outside the repository.
+Trades, NBBO quotes, reference data, unadjusted daily dollar volume and splits come from the
+Massive REST API, share counts and earnings releases from SEC EDGAR, factor returns from Kenneth
+French's library, and stock-day measures from the files of their authors.  Everything downloaded
+is cached outside the repository.
 """
 
 from __future__ import annotations
@@ -832,6 +833,25 @@ def load_panel(month: str, size: int, days: int) -> dict[str, np.ndarray]:
     np.savez(partial, **panel)
     partial.rename(path)
     return panel
+
+
+def universe_gaps(months: list[str], size: int, days: int) -> pd.DataFrame:
+    """Names of the monthly universes with incomplete reference data.
+
+    Returns one row per ticker and gap: ``no reference record`` for traded names left out because
+    their security type is unknown, ``no share count`` for stocks whose share-scaled
+    characteristics are missing, with the number of months and the first and last of them.
+    """
+    rows = []
+    for month in months:
+        stored = load_month(month, size, days)
+        universe = stored["universe"]
+        no_shares = universe["ticker"][universe["shares"].isna()]
+        rows += [(ticker, "no reference record", month) for ticker in stored["unknown"]]
+        rows += [(ticker, "no share count", month) for ticker in no_shares]
+    gaps = pd.DataFrame(rows, columns=["ticker", "gap", "month"])
+    table = gaps.groupby(["gap", "ticker"])["month"].agg(months="count", first="min", last="max")
+    return table.sort_values(["gap", "months"], ascending=[True, False]).reset_index()
 
 
 def sample_months() -> list[str]:

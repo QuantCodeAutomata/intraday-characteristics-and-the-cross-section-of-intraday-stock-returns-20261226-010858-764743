@@ -137,6 +137,8 @@ def main() -> None:
     factors = data_loader.daily_factors(dates)
     print(f"{len(dates)} days from {dates[0]} to {dates[-1]}")
     common.print_table(common.save_table(sample_table(days, sizes, names), "sample"), "Sample")
+    gaps = data_loader.universe_gaps(data_loader.sample_months(), scale.size, scale.days)
+    common.save_table(gaps, "universe_gaps")
     table = sort_table(np.concatenate(daily), common.month_of_day(days), factors, scale.sampled)
     common.save_table(table, "exp1_all_signals")
     top = table.loc[table["ls_pct"].abs().sort_values(ascending=False).index]

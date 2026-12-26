@@ -1,0 +1,16 @@
+statistic,T1,T2,T3,paper
+stocks per interval,178.1513,177.8048,177.4934,
+mean |return| over signals,2.4171,3.5822,7.9869,5.1691
+slope of returns on the paper's returns,0.2773,0.4551,1.2539,1.0000
+correlation with the paper's returns,0.7055,0.7419,0.8935,1.0000
+"signals with the paper's sign (%), paper's |t| beyond Bonferroni",60.5839,74.4526,75.1825,100.0000
+long-short return lagRet1,-13.6557,-18.5462,-62.2448,-53.5300
+long-short return lagCumRet2,-13.6107,-21.9881,-63.0696,-45.4800
+long-short return DepthImb_Sh_Total,11.0638,18.9812,25.3399,21.3200
+long-short return OrdImb_BVC,-8.6555,-7.5762,-23.3434,-13.2700
+long-short return Sec_BowleySkew,-4.5212,-6.3673,-30.8057,-20.6500
+long-short return Turnover_Total,0.1895,1.2736,8.8065,5.9200
+long-short return EffectiveSpread,-0.2561,0.3297,-0.5727,3.3000
+long-short return Impact_HL,-0.1127,-0.6782,-4.4237,2.4800
+long-short return Lambda_Buy,-0.3925,1.7673,5.0031,8.1300
+long-short return Size,-0.4872,0.0773,-3.7118,-4.3300

@@ -40,7 +40,7 @@ DAYS_PER_MONTH_RUN = 3  # consecutive full trading days per month
 RANKING_DAYS = 5  # sessions before the month used for the dollar-volume ranking
 
 HORIZONS = (1, 2, 3, 4, 5, 6)  # forecast horizons of the paper in five-minute intervals
-HORIZONS_RUN = (1, 2, 3, 6)  # horizons forecast in the executed configuration
+HORIZONS_RUN = (1, 3, 6)  # horizons forecast in the executed configuration
 UNIVERSE_SIZES = (25, 50, 100, 200)  # universes compared in the check of the universe size
 UNIVERSE_BROAD_SIZES = (50, 200, 500, 1000)  # universes compared on the characteristic sorts
 UNIVERSE_BROAD_MONTHS = ("2006-06", "2010-06", "2014-06", "2018-06")  # months of the broad check
